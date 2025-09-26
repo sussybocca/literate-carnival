@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mem-Agent AI Chat</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  #chat-container {
+    width: 400px;
+    height: 500px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+  }
+  .msg-row {
+    display: flex;
+    margin: 5px 0;
+  }
+  .msg-user {
+    justify-content: flex-end;
+  }
+  .msg-bot {
+    justify-content: flex-start;
+  }
+  .bubble {
+    max-width: 70%;
+    padding: 10px 14px;
+    border-radius: 18px;
+  }
+  .bubble-user {
+    background: #2f88ff;
+    color: white;
+    border-radius: 18px 18px 4px 18px;
+  }
+  .bubble-bot {
+    background: #3a3a3a;
+    color: #f5f5f5;
+    border-radius: 18px 18px 18px 4px;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin: 0 8px;
+  }
+  #input-row {
+    display: flex;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+  }
+  #user-input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+  }
+  #send-btn {
+    padding: 8px 12px;
+    margin-left: 5px;
+    border: none;
+    border-radius: 8px;
+    background: #2f88ff;
+    color: white;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div id="chat-container">
+  <div id="messages"></div>
+  <div id="input-row">
+    <input type="text" id="user-input" placeholder="Type your message..." />
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<script>
+const messagesDiv = document.getElementById('messages');
+const input = document.getElementById('user-input');
+const button = document.getElementById('send-btn');
+
+// Replace with your deployed proxy URL if not local
+const PROXY_URL = "http://localhost:3000/chat";
+
+async function sendMessage() {
+  const userMessage = input.value.trim();
+  if (!userMessage) return;
+
+  // Display user bubble
+  const userRow = document.createElement('div');
+  userRow.className = 'msg-row msg-user';
+  userRow.innerHTML = `
+    <div class="bubble bubble-user">${userMessage}</div>
+    <img class="avatar" src="https://i.imgur.com/4M34hi2.png" alt="User">
+  `;
+  messagesDiv.appendChild(userRow);
+  input.value = '';
+
+  // Send to AI proxy
+  const response = await fetch(PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: userMessage })
+  });
+  const data = await response.json();
+  const botMessage = data.reply || "⚠️ No response from AI.";
+
+  // Display bot bubble
+  const botRow = document.createElement('div');
+  botRow.className = 'msg-row msg-bot';
+  botRow.innerHTML = `
+    <img class="avatar" src="https://i.imgur.com/8Km9tLL.png" alt="AI">
+    <div class="bubble bubble-bot">${botMessage}</div>
+  `;
+  messagesDiv.appendChild(botRow);
+
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+button.addEventListener('click', sendMessage);
+input.addEventListener('keypress', e => { if(e.key === 'Enter') sendMessage(); });
+</script>
+</body>
+</html>
